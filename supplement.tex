@@ -1,0 +1,277 @@
+\documentclass[twoside]{article}
+
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{url}
+
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\VC}{\operatorname{VCdim}}
+
+\begin{document}
+\runningauthor{}
+
+\onecolumn
+\aistatstitle{Supplement to ``Confidence and Budgets under Honest Data Insertions''}
+
+\appendix
+
+\section{Formal Minimax Definitions}
+
+For a finite class $\cH\subseteq\{0,1\}^{\mathcal X}$, target $h^\star$, and distribution $D$, write $D_{h^\star}$ for the law of $(X,h^\star(X))$ when $X\sim D$. An exact-budget randomized monotone adversary is a kernel from $(\mathcal X\times\{0,1\})^n$ to length-$m$ labeled sequences. On every clean sequence labeled by $h^\star$, its output labels must also agree with $h^\star$. The final sequence is uniformly shuffled. For a learner $L$, define
+\[
+\mathfrak r(L;\cH,n,m)=\sup_{h^\star,D,A}\E\err_D(L(T),h^\star).
+\]
+The supremum includes randomized adaptive adversaries. Let
+\[
+R_{\cH}(n,m)=\inf_L\mathfrak r(L;\cH,n,m),
+\qquad
+R(n,m,d)=\sup_{\cH:\,\VC(\cH)=d}R_{\cH}(n,m).
+\]
+All lower-bound classes are finite. The class and learner are known before the adversary is chosen.
+
+The PAC quantity $N(d,\varepsilon,\delta)$ is the least $n$ such that every class $\cH$ with $\VC(\cH)\leq d$ has, for each $m$, a learner satisfying
+\[
+\sup_{h^\star,D,A}\Prb\{\err_D(L(T),h^\star)>\varepsilon\}\leq\delta.
+\]
+Allowing a different learner for each known $m$ agrees with the convention of \citet{mehrotra2026}.
+
+\section{Reciprocal Completion in Full Detail}
+
+We state a finite version sufficient for the lower bound. Let $\mathcal F$ be a finite flag set. For each $f\in\mathcal F$, let $h_f^0,h_f^1$ be paired targets. Conditional on an informative count $t$, orientation $b\in\{0,1\}$ has a clean law $P_{f,t}^b$ on labeled multisets. A selection kernel applied to the clean multiset outputs either a flag or $\bot$. Suppose the joint law of the selected flag and clean multiset can be written
+\begin{equation}
+\Prb\{F=f,S=s\mid b,t\}=\pi_{f,t}Q_{f,t}^b(s),
+\label{eq:supp-joint-selection}
+\end{equation}
+where $\pi_{f,t}$ does not depend on $b$. Assume every multiset in the support of $Q_{f,t}^0$ or $Q_{f,t}^1$ contains only domain points on which $h_f^0$ and $h_f^1$ agree.
+
+\begin{lemma}[Exact reciprocal law]
+\label{lem:supp-reciprocal}
+On the event $F=f$, orientation zero can append $S^1\sim Q_{f,t}^1$ and orientation one can append $S^0\sim Q_{f,t}^0$. For every final labeled multiset $w$,
+\[
+\Prb\{S^0\uplus S^1=w,F=f\mid b=0,t\}
+=
+\Prb\{S^0\uplus S^1=w,F=f\mid b=1,t\}.
+\]
+Both completions are monotone.
+\end{lemma}
+
+\begin{proof}
+For orientation zero, expand the left side as
+\[
+\pi_{f,t}\sum_{s^0\uplus s^1=w}Q_{f,t}^0(s^0)Q_{f,t}^1(s^1).
+\]
+Orientation one gives the same expression with the two factors written in reverse order. The agreement-support assumption makes every appended label equal to the active target label.
+\end{proof}
+
+The lemma remains true after an independent uniform shuffle. It also tensorizes across blocks conditional on their count vector. A useful generative description is to draw $f,S^0,S^1$ first and draw the orientation bit last. The final multiset is then independent of that bit.
+
+\paragraph{Fixing the adversary's coins.} The lower bound first averages over rankings and conditional completion samples. Since the class, domain, and clean-sample space are finite, one random seed specifies a deterministic output for every possible clean input. For any fixed randomized learner, the final expected loss or failure probability is an average over these seeds, the target prior, and the clean sample. There is a seed and target with loss at least the average. This gives a deterministic adversary without changing the learner's coins.
+
+\section{The Projective Block}
+
+Let $(\mathcal P,\mathcal L)$ be a projective plane of prime order $q$. Put $K=q^2+q+1$ and $k=q+1$. Every point lies on $k$ lines, every line contains $k$ points, and each point-line pair has a unique incidence relation \citep{hirschfeld1998}. For every flag $(r,M)$ introduce a checker $c_{rM}$ and selector $s_{rM}$. The class
+\[
+\cH_q=\{u_p:p\in\mathcal P\}\mathbin{\dot\cup}\{v_L:L\in\mathcal L\}
+\]
+has labels
+\[
+\begin{array}{ll}
+u_p(c_{rM})=\mathbf1\{p\in M,\ p\neq r\},
+&v_L(c_{rM})=\mathbf1\{L=M\},\\
+u_p(s_{rM})=\mathbf1\{p=r\},
+&v_L(s_{rM})=\mathbf1\{L=M\}.
+\end{array}
+\]
+The selector formula implies that exactly $u_r$ and $v_M$ label $s_{rM}$ by one.
+
+\begin{lemma}[Projective block dimension]
+\label{lem:supp-vc2}
+$\VC(\cH_q)=2$.
+\end{lemma}
+
+\begin{proof}
+This is Lemma 3.7 of \citet{mehrotra2026}. We include the incidence argument. Associate each domain point $x$ with its line $M_x$, and write $S_x=\{p:u_p(x)=1\}$. Thus $S_{s_{rM}}=\{r\}$ and $S_{c_{rM}}=M\setminus\{r\}$. If three points have distinct associated lines, the column concepts realize the zero trace and the three singleton traces. Shattering would then require row traces $110$ and $111$, so $S_{x_1}\cap S_{x_2}$ would contain two distinct points. This is impossible because two projective lines meet once. If exactly two associated lines agree, say $M_{x_1}=M_{x_2}\ne M_{x_3}$, the column concepts realize $000,110,001$. Shattering would require both directed differences $S_{x_1}\setminus S_{x_2}$ and $S_{x_2}\setminus S_{x_1}$ to contain at least two points, which is impossible for sets that are either singletons or a common line with one point removed. If all three associated lines agree, a selector is positive under only one row concept, while the common column concept contributes only $111$. If all three are distinct checkers, the row traces are contained in $\{000,011,101,110,111\}$. Hence no triple is shattered. For the lower bound, fix a point $p$ and distinct lines $L,M$ through it. The pair $s_{pL},s_{pM}$ has traces $11,10,01,00$ under $u_p,v_L,v_M,u_r$, respectively, for any $r\ne p$. Therefore $\VC(\cH_q)=2$.
+\end{proof}
+
+For $p\in\mathcal P$, let $D_p^{\rm r}$ be uniform on the row $\{c_{pM}:M\ni p\}$. For $L\in\mathcal L$, let $D_L^{\rm c}$ be uniform on the column $\{c_{rL}:r\in L\}$. The target is $u_p$ under $D_p^{\rm r}$ and $v_L$ under $D_L^{\rm c}$. Every row label is zero and every column label is one. For $f=(p,L)$, these targets disagree only at $c_{pL}$ on the union of the two supports.
+
+Draw an independent uniform ordering of a support's $k$ checkers. If some checker is absent, select the first absent one. Conditional on $t$ draws, let $\rho_t$ be the probability that some checker is absent. Permutation symmetry gives, for each incident $f=(p,L)$,
+\[
+\Prb\{F=f\mid u_p,t\}=\Prb\{F=f\mid v_L,t\}=\frac{\rho_t}{k}.
+\]
+The conditional row and column samples both omit $c_{pL}$. They therefore satisfy Lemma~\ref{lem:supp-reciprocal}.
+
+\section{Proof of the Prescribed-Budget Bound}
+
+We prove the nontrivial range first. Assume $2\leq d\leq n/4$ and set $r=\lfloor d/2\rfloor$. Take $r$ disjoint tagged copies of $\cH_q$ and their Cartesian product. If $d$ is odd, add one zero-probability point whose label is an independent coordinate. Lemma~\ref{lem:supp-vc2} and additivity across disjoint product domains give exact VC dimension $d$.
+
+Add a common point $a$ labeled zero by every concept. Draw an independent fair row-column orientation and the corresponding row point or column line in each block. The clean distribution assigns total mass $\theta$ to the projective blocks, uniformly over blocks and then over the active support's $k$ checkers. It assigns mass $1-\theta$ to $a$.
+
+Let $T_i$ be the informative count in block $i$ and $T=\sum_iT_i$. When $T\leq m$, apply reciprocal completion in every block with a selected missing checker. A successful block uses exactly $T_i$ insertions. Leave unsuccessful blocks uncompleted. Append copies of $a$ until exactly $m$ examples have been inserted. When $T>m$, append $m$ copies of $a$. This defines an honest exact-budget adversary on every clean input.
+
+Let $J$ be the number of successful blocks on the branch $T\leq m$. Conditional on the final sample and all nonorientation latent variables, each successful orientation is a fair bit. At its selected checker the paired labels are opposite and the test mass is $\theta/(rk)$. Therefore
+\begin{equation}
+\E\err_D(\widehat h,h^\star)\geq\frac{\theta}{2rk}\E J.
+\label{eq:supp-loss-j}
+\end{equation}
+
+For a fixed block, let $Z$ count unseen support checkers. Each checker has unconditional probability $p=\theta/(rk)$. Thus
+\[
+\E Z=k(1-p)^n=:\mu,
+\]
+and
+\[
+\E Z^2=\mu+k(k-1)(1-2p)^n\leq\mu+\mu^2.
+\]
+Paley--Zygmund yields $\Prb(Z>0)\geq\mu/(1+\mu)$. Since $p\leq1/2$,
+\begin{equation}
+\mu\geq k\exp\!\left(-\frac{2n\theta}{rk}\right).
+\label{eq:supp-mu-lower}
+\end{equation}
+
+\subsection{The range $m<n$}
+
+Set $\theta=m/(8n)$ and $s=m/r$. The informative count has law $T\sim\operatorname{Bin}(n,\theta)$ and mean $m/8$. A multiplicative Chernoff bound gives
+\begin{equation}
+\Prb(T>m)\leq\exp(-c_0m)
+\label{eq:supp-overflow}
+\end{equation}
+for a universal $c_0>1$.
+
+Suppose $s\geq s_0$ for a sufficiently large universal $s_0$. Write $L=\log(e+s)$ and $B=\lceil8s/L\rceil$. Bertrand's postulate supplies a prime $q$ with $B<q<2B$. Hence the projective support size $k=q+1$ satisfies
+\begin{equation}
+\frac{8s}{L}<k\leq\frac{20s}{L}.
+\label{eq:supp-k-window}
+\end{equation}
+Increasing $s_0$ absorbs the ceiling. Equations \eqref{eq:supp-mu-lower} and \eqref{eq:supp-k-window} give
+\[
+\mu\geq k\exp\!\left(-\frac{s}{4k}\right)
+\geq \frac{8s}{L}(e+s)^{-1/32}.
+\]
+Thus every block has a missing checker with probability at least $4/5$. Since $J$ can lose at most $r$ on the overflow event,
+\[
+\E J\geq r\left(\frac45-\Prb(T>m)\right)\geq\frac{7r}{10}
+\]
+after one further increase of $s_0$. Substituting into \eqref{eq:supp-loss-j} and using the upper bound on $k$ gives
+\[
+\E\err_D(\widehat h,h^\star)
+\geq c\frac{rL}{n}.
+\]
+
+\subsection{The range $m\geq n$}
+
+Set $\theta=1$, so $T=n\leq m$ deterministically, and let $s=n/r$. Choose $k$ by \eqref{eq:supp-k-window}. Now
+\[
+\mu\geq k\exp(-2s/k)\geq\frac{8s}{L}(e+s)^{-1/4}.
+\]
+This exceeds four for $s\geq s_0$. Equations \eqref{eq:supp-loss-j} and \eqref{eq:supp-k-window} again give
+\[
+\E\err_D(\widehat h,h^\star)\geq c\frac{r}{n}\log(e+n/r).
+\]
+\subsection{Completing all regimes}
+
+If $(m\wedge n)/r<s_0$, then $\log(1+(m\wedge n)/d)$ is universally bounded. The standard clean lower bound is $c[1\wedge d/n]$ \citep{ehkv1989}. It remains valid at exact budget $m$ by adding $m$ copies of the common point. If $d>n/4$, the same lower bound is a positive constant. Finally, $r\geq d/3$ for $d\geq2$, apart from harmless adjustment at $d=2$, and the logarithms with denominators $r$ and $d$ are comparable. These observations prove the prescribed-budget theorem in the main paper.
+
+\section{Constant-Confidence Projective Lower Bound}
+
+We give the probability upgrade used for the $d\log(1/\varepsilon)$ term. Take exact budget $m=n$, set $\theta=1$, and choose a projective support size
+\[
+\frac{a}{\varepsilon}\leq k\leq\frac{2a}{\varepsilon}
+\]
+for a sufficiently small fixed $a>0$. Bertrand's postulate again supplies such a prime order after universal endpoint adjustments.
+
+Suppose
+\[
+n\leq c\frac d\varepsilon\log\frac1\varepsilon
+\]
+for a sufficiently small universal $c$. With $r=\lfloor d/2\rfloor$, equation \eqref{eq:supp-mu-lower} gives
+\[
+\mu\geq k\exp\!\left(-\frac{2n}{rk}\right)
+\geq k\varepsilon^{1/4}.
+\]
+For small enough $\varepsilon$, this is larger than a fixed large constant. Endpoint cases are absorbed into the constants. Hence the expected number of unsuccessful blocks is at most $r/16$. Markov's inequality shows that at least $r/2$ blocks are successful with probability at least $7/8$.
+
+Conditional on the final sample and on the successful latent flags and paired samples, their orientation bits remain independent and fair. For every deterministic prediction vector, the number of selected checkers mislabeled by the learner is therefore binomial with parameters $J$ and $1/2$. With universal positive probability it is at least $J/4$. The same conclusion holds for randomized learners after conditioning on their coins. On this event,
+\[
+\err_D(\widehat h,h^\star)\geq\frac{J}{4rk}\geq\frac{1}{8k}\geq c'\varepsilon.
+\]
+Rescaling $\varepsilon$ by $c'$ proves the constant-confidence lower bound used in the high-confidence theorem.
+
+\section{High-Confidence Upper and Lower Bounds}
+
+\subsection{Dimension at least two}
+
+Every ERM on the augmented sample is consistent with the clean sample. A standard realizable VC bound states that, for universal constants $C_i,c_i>0$,
+\[
+\Prb\{\err_D(\widehat h,h^\star)>\varepsilon\}
+\leq C_1(C_2/\varepsilon)^d e^{-c_1n\varepsilon}.
+\]
+This follows from the double-sampling argument and Sauer's lemma \citep{blumer1989}. Taking
+\[
+n\geq \frac{C}{\varepsilon}\left[d\log(1/\varepsilon)+\log(1/\delta)\right]
+\]
+makes the right side at most $\delta$, uniformly in the adversary and budget.
+
+The preceding section proves the $d\log(1/\varepsilon)/\varepsilon$ lower term at a fixed failure probability. For the confidence term, use two concepts that agree at a common point and disagree at a point of mass $2\varepsilon$. If the rare point is absent from the clean sample, the observed clean labels are identical under the two targets. Under a fair target prior, every learner is wrong at the rare point with conditional probability at least $1/2$. Therefore one target has failure probability at least
+\[
+\frac12(1-2\varepsilon)^n.
+\]
+Appending common points makes this a monotone exact-budget instance. Adding $d-1$ zero-mass points and all their labelings gives exact VC dimension $d$ without changing the experiment. Thus $n\geq c\varepsilon^{-1}\log(1/\delta)$ is necessary. The maximum of this term and the constant-confidence projective term is at least half their sum.
+
+\subsection{Dimension one}
+
+We prove the exact consensus tail with finite classes. The standard separability argument extends it to measurable infinite classes. Fix $f\in\cH$ and let $\cC=\{h\mathbin\triangle f:h\in\cH\}$. This preserves VC dimension and places the zero concept in $\cC$. Fix transformed target $c^\star$ and define $A_c=\{x:c^\star(x)=1,c(x)=0\}$.
+
+\begin{lemma}[Chain property]
+The family $\{A_c:c\in\cC\}$ is a chain under inclusion.
+\end{lemma}
+
+\begin{proof}
+If $A_c,A_b$ are incomparable, choose $x\in A_c\setminus A_b$ and $y\in A_b\setminus A_c$. Since both points lie in the support of $c^\star$, the four concepts $0,c^\star,c,b$ have traces $00,11,01,10$. This contradicts VC dimension one.
+\end{proof}
+
+For an augmented sample $T$, the transformed consensus rule is one only when every $c\in\cV(T)$ is one. Since $c^\star\in\cV(T)$, it is correct whenever $c^\star(x)=0$. Its error set when $c^\star(x)=1$ is
+\[
+E_T=\bigcup_{c\in\cV(T)}A_c.
+\]
+Let $S$ be the hidden clean sample. Monotonicity gives $\cV(T)\subseteq\cV(S)$, so $E_T\subseteq E_S$. Every $A_c$ with $c\in\cV(S)$ misses $S$.
+
+For a finite chain, let $A_\varepsilon$ be its smallest member of mass greater than $\varepsilon$, if one exists. The event that any range of mass greater than $\varepsilon$ misses $S$ is exactly the event that $A_\varepsilon$ misses $S$. Its probability is at most $(1-\varepsilon)^n$. Consequently
+\[
+\Prb\{\err_D(\widehat h_T,h^\star)>\varepsilon\}
+\leq(1-\varepsilon)^n.
+\]
+The same two-concept rare-point construction used above has VC dimension one and supplies the matching lower exponent.
+
+\section{Computational Verification}
+
+The accompanying source archive contains three independent checks.
+
+\begin{enumerate}
+\item \texttt{verify\_reciprocal\_completion.py} builds the Fano plane, verifies exact VC dimension two for the checker-selector class, enumerates every informative count multiset for $t=0,\ldots,6$, and compares the full rational distribution of final labeled multisets under both reciprocal orientations. Every atom agrees exactly.
+\item \texttt{verify\_vc1\_nesting.py} enumerates all transformed binary classes containing zero on domains of size at most four. For all 512 classes of VC dimension at most one and all 1,980 target choices, every pair of one-sided disagreement ranges is nested.
+\item \texttt{verify\_budget\_scaling.py} evaluates the explicit prime-order choice, second-moment coupon bound, exact binomial overflow probability, and resulting risk over a grid of $n,d,m$. The smallest certified ratio to $(d/n)\log(1+(m\wedge n)/d)$ on the nontrivial grid is positive.
+\end{enumerate}
+
+These checks are not used as proofs. They test the finite symmetry, the exceptional combinatorial lemma, and the parameter choices separately.
+
+\bibliography{references}
+
+\end{document}

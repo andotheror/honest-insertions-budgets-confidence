@@ -1,0 +1,371 @@
+\documentclass[twoside]{article}
+
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{url}
+
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\VC}{\operatorname{VCdim}}
+\newcommand{\Rad}{\operatorname{Rad}}
+
+\begin{document}
+\runningauthor{}
+
+\twocolumn[
+\aistatstitle{Confidence and Budgets under Honest Data Insertions}
+
+\aistatsauthor{Pahan Dewasurendra}
+
+\aistatsaddress{Johns Hopkins University}
+]
+
+\begin{abstract}
+A monotone adversary observes an i.i.d. labeled sample and appends correctly labeled examples. Recent work determined the worst-budget expected error but left the prescribed-budget and high-confidence laws open. We prove two sharp advances. First, for VC dimension $d\geq2$, $n$ clean examples, and exact known budget $m$, the worst-class minimax expected error is at least
+\[
+c\min\!\left\{1,\frac dn\left[1+\log\!\left(1+\frac{\min\{m,n\}}d\right)\right]\right\}.
+\]
+Thus exactly $m=n$ honest insertions already realize the full $\Theta(1\wedge(d/n)\log(e+n/d))$ worst-budget penalty. The previous all-learner construction used a much larger budget and gave no interpolation in $m$. The proof introduces reciprocal completion: after a rare disagreement is selected from the clean sample, the adversary draws the missing side from its conditional clean law. The two target orientations then induce exactly the same final multiset while every inserted label remains correct. Second, we determine the worst-budget PAC sample complexity. At $d=1$ it is $\Theta(\varepsilon^{-1}\log(1/\delta))$, with no insertion penalty at any confidence. At every $d\geq2$ it is
+\[
+\Theta\!\left(\frac{d\log(1/\varepsilon)+\log(1/\delta)}{\varepsilon}\right).
+\]
+The dimension-one upper bound follows from a new nested-disagreement argument that gives the exact tail $\Prb\{\err>\varepsilon\}\leq(1-\varepsilon)^n$. These results close the high-confidence question and locate a quantitative finite-budget obstruction.
+\end{abstract}
+
+\section{Introduction}
+
+Training data are often curated after collection. Deduplication, augmentation, and targeted acquisition all use the realized sample to decide which examples remain visible. Even when every visible label is correct, this feedback destroys exchangeability.
+
+\citet{larsen2026} isolated this issue through \emph{monotone adversarial corruptions}. A clean sample of $n$ i.i.d. examples is labeled by a target concept. After seeing it, an adversary appends exactly $m$ examples whose labels must agree with that same target. The learner receives a uniform shuffle of the $n+m$ examples and is evaluated on the clean distribution. The adversary adds information and never changes a label, yet the additions can make standard optimal PAC learners suboptimal.
+
+For a class of VC dimension $d$, every hypothesis consistent with the augmented sample is also consistent with the hidden clean sample. Empirical risk minimization therefore retains the classical bound
+\begin{equation}
+O\!\left(1\wedge\frac dn\log\!\left(e+\frac nd\right)\right).
+\label{eq:erm-expectation}
+\end{equation}
+\citet{larsen2026} showed that one-inclusion, bagging, and recursive majority learners can all lose this logarithm under adaptive insertions. \citet{mehrotra2026} recently proved that the loss is information-theoretic. In the worst case over finite known budgets, the minimax expected error is $\Theta(1/n)$ at $d=1$ and $\Theta(1\wedge(d/n)\log(e+n/d))$ at $d\geq2$.
+
+Two statistical questions remained. The first is the dependence on a prescribed budget $m$. The construction of \citet{mehrotra2026} pads every domain point to a common multiplicity, which uses a budget far larger than $n$ and gives no lower curve between bounded and unrestricted budgets. The known upper bounds are
+\begin{equation}
+R(n,m,d)\lesssim\min\!\left\{1,\frac{d(m+1)}n,\frac dn\log\!\left(e+\frac nd\right)\right\}.
+\label{eq:known-upper}
+\end{equation}
+The second is the optimal $(\varepsilon,\delta)$ sample complexity. Expected error does not generally determine a confidence law. This distinction is substantive even for clean one-inclusion learners. \citet{adenali2023} construct valid one-inclusion rules whose Markov tail is unimprovable.
+
+\paragraph{Our results.} We make progress on both questions. For every prescribed budget, we prove the first lower interpolation between the clean and unrestricted regimes:
+\begin{equation}
+R(n,m,d)\gtrsim\min\!\left\{1,\frac dn\left[1+\log\!\left(1+\frac{\min\{m,n\}}d\right)\right]\right\}.
+\label{eq:budget-lower-intro}
+\end{equation}
+At $m=n$, this matches \eqref{eq:erm-expectation}. One inserted example per clean example is enough for the full logarithmic penalty. The complete intermediate upper curve remains open. Our lower bound rules out any budget-uniform clean rate and identifies the logarithmic budget scale that an optimal upper bound must confront.
+
+Our second result closes the high-confidence question. For $d\geq2$, the worst-budget sample complexity is
+\begin{equation}
+\Theta\!\left(\frac{d\log(1/\varepsilon)+\log(1/\delta)}{\varepsilon}\right).
+\label{eq:pac-intro}
+\end{equation}
+The upper bound is attained by ERM. The lower bound upgrades projective ambiguity from mean loss to constant-probability loss and combines it with the classical confidence obstruction. At $d=1$, the answer instead remains the clean rate $\Theta(\varepsilon^{-1}\log(1/\delta))$. We prove the stronger tail inequality $(1-\varepsilon)^n$ for the consensus learner of \citet{mehrotra2026}.
+
+\paragraph{Reciprocal completion.} The budget improvement comes from replacing deterministic padding by distributional symmetrization. In a projective-plane block, a row target and a column target disagree at one checker. Once that checker is absent from the clean sample, draw an independent sample from the paired column law conditioned on selecting the same missing checker, and append it to the row sample. Under the column orientation, append the corresponding conditional row sample. Both final multisets have the product law $Q_{\rm row}Q_{\rm col}$. The completion is honest because both conditional samples omit the sole disagreement. Diluting the projective blocks with a universally labeled point makes the informative clean count comparable to any prescribed budget.
+
+\paragraph{Related work.} The monotone model and its algorithm-specific separations were introduced by \citet{larsen2026}. The worst-budget minimax expectation and the exceptional dimension-one consensus rule are due to \citet{mehrotra2026}. Our work does not alter those expected-rate upper bounds. It localizes the lower bound in the insertion budget, reduces the full-penalty budget to $n$, determines the confidence law, and gives a tail analysis of the consensus rule.
+
+Optimal clean PAC learning has sample complexity $\Theta((d+\log(1/\delta))/\varepsilon)$ \citep{hanneke2016}. Bagging and majority-of-three provide other optimal clean learners \citep{larsen2023,adenali2024}. High-probability behavior cannot in general be inferred from a leave-one-out expectation \citep{adenali2023}. Clean-label poisoning also appends correctly labeled examples, but it asks whether a fixed test instance can be made attackable. Its linear budget dependence concerns that stronger instance-targeted objective rather than ordinary population risk on the original distribution \citep{blum2021}.
+
+In $p$-tampering, randomly selected examples are replaced by correctly labeled in-support examples, leaving an i.i.d. untouched fraction that preserves realizable PAC learnability \citep{mahloujifar2018}. Strong budget tampering can instead remove selected rare observations and destroy PAC learnability. Honest insertion differs from both: it retains every clean observation, but the adaptive additions still change the optimal rate. Classical VC generalization and lower bounds are due to \citet{blumer1989} and \citet{ehkv1989}.
+
+Table~\ref{tab:rates} separates the known results from the two contributions here. The prescribed-budget row is a lower bound rather than a complete rate. All other displayed rows are sharp up to universal constants.
+
+\begin{table*}[t]
+\caption{Worst-class rates for $n$ clean examples. The notation $R(n,m,d)$ uses an exact known insertion budget, while $N$ takes the worst case over all finite exact budgets.}
+\label{tab:rates}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & $d=1$ & $d\geq2$ \\
+\midrule
+Clean expected risk & $\Theta(1/n)$ & $\Theta(1\wedge d/n)$ \\
+Worst-budget expected risk \citep{mehrotra2026} & $\Theta(1/n)$ & $\Theta(1\wedge(d/n)\log(e+n/d))$ \\
+Prescribed-budget lower bound, this work & $\Omega(1/n)$ & $\Omega\!\left(1\wedge\frac dn[1+\log(1+(m\wedge n)/d)]\right)$ \\
+Worst-budget PAC complexity, this work & $\Theta(\log(1/\delta)/\varepsilon)$ & $\Theta((d\log(1/\varepsilon)+\log(1/\delta))/\varepsilon)$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Model and Main Results}
+
+Let $\cH\subseteq\{0,1\}^{\mathcal X}$ be nonempty. A target $h^\star\in\cH$ and a distribution $D$ generate a clean labeled sequence $S\sim D_{h^\star}^n$. An exact-budget monotone adversary sees $S$ and appends $m$ labeled examples $(x,h^\star(x))$. It may depend on the ordered clean sequence and use private randomness. The learner knows $\cH,n,m$, receives a uniform shuffle $T$ of the combined multiset, and outputs an arbitrary binary predictor $\widehat h$. Its conditional population error is
+\[
+\err_D(\widehat h,h^\star)=\Prb_{X\sim D}\{\widehat h(X)\neq h^\star(X)\}.
+\]
+Randomized adversaries can be replaced by deterministic ones in every lower bound below. A random seed fixes a deterministic map on the finite clean-sample space, and averaging fixes one seed for each learner.
+
+Let $R(n,m,d)$ be the supremum over finite binary classes of VC dimension exactly $d$ of their minimax expected error. The learner may be chosen for the class and budget. We use $a\wedge b=\min\{a,b\}$.
+
+\begin{theorem}[Prescribed-budget lower bound]
+\label{thm:budget}
+There is a universal $c>0$ such that, for all $n\geq1$, $m\geq0$, and $d\geq2$,
+\[
+R(n,m,d)\geq c\left[1\wedge\frac dn\left(1+\log\!\left(1+\frac{m\wedge n}{d}\right)\right)\right].
+\]
+The hard classes are finite, and the adversary is deterministic after the learner is fixed.
+\end{theorem}
+
+The clean lower bound supplies the first term. The new logarithm is nontrivial when $m$ exceeds $d$. Combining Theorem~\ref{thm:budget} with the ERM upper bound yields an exact linear-budget law.
+
+\begin{corollary}[One-for-one insertions suffice]
+\label{cor:linear}
+For every $d\geq2$,
+\[
+R(n,n,d)\asymp 1\wedge\frac dn\log\!\left(e+\frac nd\right).
+\]
+The same conclusion holds for every $m\geq n$.
+\end{corollary}
+
+For confidence, define $N(d,\varepsilon,\delta)$ as the smallest $n$ for which every finite class of VC dimension at most $d$ has, for every exact budget $m$, a learner satisfying
+\[
+\sup_{h^\star,D,A}\Prb\{\err_D(\widehat h,h^\star)>\varepsilon\}\leq\delta.
+\]
+The supremum includes adaptive monotone adversaries. Standard measurability conditions extend the upper bounds to infinite classes.
+
+\begin{theorem}[High-confidence phase diagram]
+\label{thm:pac}
+There are universal constants $c,C>0$ such that, for $0<\varepsilon,\delta\leq1/8$,
+\[
+c\frac{\log(1/\delta)}{\varepsilon}
+\leq N(1,\varepsilon,\delta)
+\leq C\frac{\log(1/\delta)}{\varepsilon}.
+\]
+For every $d\geq2$,
+\[
+\begin{aligned}
+N(d,\varepsilon,\delta)
+&\geq c\frac{d\log(1/\varepsilon)+\log(1/\delta)}{\varepsilon},\\
+N(d,\varepsilon,\delta)
+&\leq C\frac{d\log(1/\varepsilon)+\log(1/\delta)}{\varepsilon}.
+\end{aligned}
+\]
+The $d\log(1/\varepsilon)$ lower term is witnessed with exact budget $m=n$.
+\end{theorem}
+
+Dimension zero has sample complexity zero. The discontinuity between dimensions one and two occurs at every fixed confidence and persists through the entire confidence range.
+
+\section{Reciprocal Completion}
+
+We isolate the symmetry used in Theorem~\ref{thm:budget}. A flag $f$ has two orientations, called row and column. Conditional on $t$ informative observations, let $E_f^{\rm r}$ be the event that a symmetric selection rule chooses $f$ under the row orientation. Define $E_f^{\rm c}$ analogously.
+
+\begin{lemma}[Reciprocal completion]
+\label{lem:reciprocal}
+Suppose for every flag and count,
+\[
+\Prb(E_f^{\rm r}\mid t)=\Prb(E_f^{\rm c}\mid t)=\pi_{f,t}.
+\]
+Let $Q_{f,t}^{\rm r}$ and $Q_{f,t}^{\rm c}$ be the conditional clean-sample laws given these events. Assume the two targets agree on the union of the supports of both conditional laws. Then an honest adversary using $t$ insertions can give the two orientations identical final-multiset laws on the selection event.
+\end{lemma}
+
+\begin{proof}
+Under the row orientation, retain $A\sim Q_{f,t}^{\rm r}$ and append an independent $B\sim Q_{f,t}^{\rm c}$. Under the column orientation, retain $B\sim Q_{f,t}^{\rm c}$ and append an independent $A\sim Q_{f,t}^{\rm r}$. For every $f,A,B$, both joint masses equal
+\[
+\pi_{f,t}Q_{f,t}^{\rm r}(A)Q_{f,t}^{\rm c}(B).
+\]
+The final object is the same unordered union $A\uplus B$. Every appended label is correct because the paired targets agree on the conditional supports.
+\end{proof}
+
+The equality is pointwise, not a total-variation approximation. One can equivalently draw $(A,B)$ first and then draw a fair orientation bit. The learner's observation is independent of that bit.
+
+\section{A Budgeted Projective Adversary}
+\label{sec:projective}
+
+We instantiate Lemma~\ref{lem:reciprocal} using a finite projective plane. A plane of prime order $q$ has $K=q^2+q+1$ points and lines, with $k=q+1$ points per line and lines per point \citep{hirschfeld1998}. For every flag $(r,M)$ introduce a checker $c_{rM}$ and a selector $s_{rM}$. The class has row concepts $u_p$ and column concepts $v_L$ with
+\[
+\begin{aligned}
+u_p(c_{rM})&=\mathbf1\{p\in M,\ p\neq r\},\\
+v_L(c_{rM})&=\mathbf1\{L=M\}.
+\end{aligned}
+\]
+On selectors, set $u_p(s_{rM})=\mathbf1\{p=r\}$ and $v_L(s_{rM})=\mathbf1\{L=M\}$. The selectors have zero clean probability but ensure the exact dimension.
+
+\begin{lemma}[Projective block dimension \citealp{mehrotra2026}]
+\label{lem:vc2}
+The checker-selector class has VC dimension two.
+\end{lemma}
+
+\begin{proof}
+Fix $p$ and distinct lines $L,M$ through $p$. The pair $s_{pL},s_{pM}$ has traces $11,10,01,00$ under $u_p,v_L,v_M,u_r$ for any $r\neq p$. For the upper bound, associate each domain point $x$ with its line $M_x$ and let $S_x=\{p:u_p(x)=1\}$. Each $S_x$ is either a singleton or $M_x$ with one point removed. If three associated lines are distinct, the column concepts supply the zero and singleton traces. The row traces $110$ and $111$ would then put two points in $S_{x_1}\cap S_{x_2}$, contradicting the unique intersection of two lines. If exactly two lines agree, shattering requires both directed differences of the corresponding two $S_x$ sets to have size at least two, which is impossible. If all lines agree, any selector is positive under only one row concept, and three distinct checkers have row traces only in $\{000,011,101,110,111\}$. No triple is shattered.
+\end{proof}
+
+Under row target $u_p$, the clean block distribution is uniform on $\{c_{pM}:M\ni p\}$, where every label is zero. Under column target $v_L$, it is uniform on $\{c_{rL}:r\in L\}$, where every label is one.
+
+For a flag $f=(p,L)$, the paired concepts disagree only at $c_{pL}$ on the union of these supports. Independently rank the $k$ support checkers and select the first missing checker. Conditional on $t$ draws, symmetry gives
+\begin{equation}
+\Prb\{f\text{ selected}\mid u_p,t\}
+=\Prb\{f\text{ selected}\mid v_L,t\}=\frac{\rho_t}{k},
+\label{eq:flag-symmetry}
+\end{equation}
+where $\rho_t$ is the coupon-missing probability. Both conditional laws omit $c_{pL}$, so reciprocal completion applies.
+
+Take $r=\lfloor d/2\rfloor$ disjoint blocks and product the concepts. Zero-mass free coordinates give exact dimension $d$ when it is odd. Add one common point on which every concept is zero. Give all projective blocks total probability $\theta$, split uniformly over blocks, and give the common point mass $1-\theta$.
+
+Let $T$ be the number of informative clean observations and $T_i$ the count in block $i$. If $T\leq m$, reciprocally complete each block that has a missing checker using $T_i$ insertions. Do not complete blocks with no missing checker. Fill every unused insertion slot with the common point. This uses exactly $m$ honest insertions. A fallback handles $T>m$.
+
+Each selected checker has test mass $\theta/(rk)$. Conditional on all latent variables except a successfully completed orientation, the final sample is independent of that fair orientation bit. Hence every successful block contributes $\theta/(2rk)$ to expected error.
+
+\begin{lemma}[Many missing checkers]
+\label{lem:missing}
+For one block, let $Z$ be the number of unseen support checkers. Then
+\[
+\begin{aligned}
+\Prb(Z>0)&\geq\frac{\mu}{1+\mu},\\
+\mu&=k\left(1-\frac{\theta}{rk}\right)^n
+\geq k\exp\!\left(-\frac{2n\theta}{rk}\right).
+\end{aligned}
+\]
+\end{lemma}
+
+\begin{proof}
+The first two moments satisfy $\E Z=\mu$ and $\E Z^2\leq\mu+\mu^2$, since the probability that two fixed cells are both unseen is at most the product of their individual missing probabilities. Paley--Zygmund gives the first inequality. The last inequality uses $\log(1-x)\geq-2x$ for $x\leq1/2$.
+\end{proof}
+
+We now prove Theorem~\ref{thm:budget}. Let $J$ count successfully completed blocks on the branch $T\leq m$. Averaging over the independent fair orientation priors and then taking a worst target gives
+\begin{equation}
+\E\err_D(\widehat h,h^\star)
+\geq \frac{\theta}{2rk}\E J.
+\label{eq:risk-from-j}
+\end{equation}
+For each block, success is the event that some checker is missing, except that all blocks are discarded when $T>m$. Therefore
+\begin{equation}
+\E J\geq r\left(\frac{\mu}{1+\mu}-\Prb(T>m)\right).
+\label{eq:j-lower}
+\end{equation}
+
+First suppose $m<n$. Choose $\theta=m/(8n)$, so $T\sim\operatorname{Bin}(n,\theta)$ has mean $m/8$. A multiplicative Chernoff bound gives $\Prb(T>m)\leq e^{-c_0m}$ for a universal $c_0>1$. Set $s=m/r$ and $L=\log(e+s)$. For $s$ above a universal constant, Bertrand's postulate supplies a prime-plane support size satisfying
+\begin{equation}
+\frac{8s}{L}<k\leq\frac{20s}{L}.
+\label{eq:k-window}
+\end{equation}
+Lemma~\ref{lem:missing} and $n\theta=m/8$ now give
+\[
+\mu\geq k\exp\!\left(-\frac{s}{4k}\right)
+\geq\frac{8s}{L}(e+s)^{-1/32}.
+\]
+Increasing the fixed threshold for $s$ makes this at least four and also makes the overflow term at most $1/10$. Equations \eqref{eq:risk-from-j}--\eqref{eq:k-window} yield
+\[
+\E\err_D(\widehat h,h^\star)
+\geq c\frac{r}{n}\log(e+m/r).
+\]
+
+If $m\geq n$, choose $\theta=1$ and set $s=n/r$. Then $T=n\leq m$ deterministically. Use the same window \eqref{eq:k-window}. Since $2s/k\leq L/4$,
+\[
+\mu\geq\frac{8s}{L}(e+s)^{-1/4},
+\]
+which is at least four for large fixed $s$. The same substitution gives $c(r/n)\log(e+n/r)$. When $(m\wedge n)/r$ is bounded, the ordinary clean lower bound $c(1\wedge d/n)$ supplies the theorem. It also handles $d>n/4$. Finally, $r=\lfloor d/2\rfloor$ is comparable to $d$. Zero-probability free coordinates give exact dimension when $d$ is odd.
+
+The construction above is randomized only to expose its posterior symmetry. For any fixed learner on the finite instance, its risk averaged over adversary seeds obeys the same lower bound. Some seed therefore defines a deterministic exact-budget adversary with at least that risk. This completes the proof.
+
+\section{The Confidence Law}
+
+We first consider $d\geq2$. An ERM on the augmented sample is consistent with the hidden clean sample. The realizable VC tail therefore gives
+\[
+\Prb\{\err_D(\widehat h,h^\star)>\varepsilon\}
+\leq C_1\left(\frac{C_2}{\varepsilon}\right)^d e^{-c_1n\varepsilon}.
+\]
+This proves the upper bound in Theorem~\ref{thm:pac}.
+
+For the $d\log(1/\varepsilon)$ lower term, use $r=\lfloor d/2\rfloor$ projective blocks, exact budget $m=n$, and a prime-plane support size $k\asymp1/\varepsilon$. If
+\[
+n\leq c\frac d\varepsilon\log\frac1\varepsilon
+\]
+for a sufficiently small universal $c$, Lemma~\ref{lem:missing} gives
+\[
+\mu\geq k\exp\!\left(-\frac{2n}{rk}\right)
+\geq k\varepsilon^{1/4}.
+\]
+After universal endpoint adjustments, $\mu\geq16$. If $U$ is the number of unsuccessful blocks, then $\E U\leq r/(1+\mu)\leq r/16$. Markov's inequality shows that $J=r-U\geq r/2$ with probability at least $7/8$.
+
+Conditional on the final sample, the selected flags, and all paired samples, the $J$ successful orientation bits remain mutually independent and fair by Lemma~\ref{lem:reciprocal}. For any fixed prediction vector, the number of selected checkers mislabeled by the learner is therefore $\operatorname{Bin}(J,1/2)$. With a universal positive probability it is at least $J/4$. The same statement holds for randomized learners after conditioning on their coins. On the intersection of these events,
+\[
+\err_D(\widehat h,h^\star)
+\geq\frac{J}{4rk}\geq\frac1{8k}\geq c'\varepsilon.
+\]
+Rescaling $\varepsilon$ by the universal $c'$ proves the constant-confidence lower term.
+
+For the $\log(1/\delta)$ term, take two concepts that disagree on a point of mass $2\varepsilon$ and agree on a common point carrying the remaining mass. Under a fair target prior, absence of the rare point makes the two labeled samples identical, so one target has failure probability at least
+\[
+\frac12(1-2\varepsilon)^n.
+\]
+Appending common points gives any desired exact budget. Adding zero-mass shattered points gives exact VC dimension $d$. Hence $n\gtrsim\varepsilon^{-1}\log(1/\delta)$ is necessary. The maximum of the constant-confidence and rare-point lower terms is at least half their sum, proving the lower bound in Theorem~\ref{thm:pac}.
+
+\section{Why Dimension One Is Different}
+\label{sec:vc1}
+
+The consensus rule of \citet{mehrotra2026} admits a stronger analysis than its leave-one-out expectation. Fix $f\in\cH$ and transform $\cH$ to $\cC=\{h\mathbin\triangle f:h\in\cH\}$, where $\triangle$ is pointwise XOR. Then $0\in\cC$. Given an augmented sample $T$, let $\cV(T)$ be its transformed version space and predict
+\[
+\begin{aligned}
+\gamma_T(x)&=\mathbf1\{c(x)=1\text{ for every }c\in\cV(T)\},\\
+\widehat h_T&=f\mathbin\triangle\gamma_T.
+\end{aligned}
+\]
+
+Fix the transformed target $c^\star$. For $c\in\cC$, define its one-sided disagreement range
+\[
+A_c=\{x:c^\star(x)=1,\ c(x)=0\}.
+\]
+
+\begin{lemma}[Nested disagreements]
+\label{lem:nested}
+If $\VC(\cH)\leq1$, then $\{A_c:c\in\cC\}$ is linearly ordered by inclusion.
+\end{lemma}
+
+\begin{proof}
+If $A_c$ and $A_b$ were incomparable, take $x\in A_c\setminus A_b$ and $y\in A_b\setminus A_c$. On $\{x,y\}$, the concepts $0,c^\star,c,b$ realize $00,11,01,10$. This shatters the pair.
+\end{proof}
+
+\begin{proposition}[Exact exponential tail]
+\label{prop:vc1tail}
+For every class of VC dimension at most one, every target and distribution, every budget, and every adaptive monotone adversary,
+\[
+\Prb\{\err_D(\widehat h_T,h^\star)>\varepsilon\}
+\leq(1-\varepsilon)^n.
+\]
+\end{proposition}
+
+\begin{proof}
+The consensus rule never errs where $c^\star=0$. Its error set is
+\begin{equation}
+E_T=\bigcup_{c\in\cV(T)}A_c.
+\label{eq:error-union}
+\end{equation}
+Honest insertion only shrinks the clean version space, so $E_T$ is contained in the same union formed from concepts consistent with the clean sample $S$. Every range in that larger union misses $S$. If the finite chain contains a range of mass greater than $\varepsilon$, let $A_\varepsilon$ be its smallest such range. Some range of mass greater than $\varepsilon$ misses $S$ exactly when $A_\varepsilon$ misses $S$. This has probability $(1-D(A_\varepsilon))^n<(1-\varepsilon)^n$. If no such range exists, the failure event is empty.
+\end{proof}
+
+A two-concept rare-point class matches the exponent up to universal constants. Proposition~\ref{prop:vc1tail} proves the dimension-one part of Theorem~\ref{thm:pac}. It also shows why the negative high-confidence result for arbitrary valid one-inclusion orientations \citep{adenali2023} does not apply: the fixed-reference consensus rule has nested one-sided error ranges, a property absent from a generic orientation.
+
+\section{Discussion}
+
+Reciprocal completion converts conditional distributional symmetry into an exact honest insertion attack. It reduces the projective lower-bound budget to the number of informative clean observations and, after dilution, yields a logarithmic interpolation in the prescribed budget. Whether the lower curve in Theorem~\ref{thm:budget} is the exact finite-budget rate remains open. The current upper envelope \eqref{eq:known-upper} leaves a gap between logarithmic and linear dependence on $m/d$.
+
+The confidence law has no such gap. At dimension one, insertion cannot enlarge the nested clean error envelope. At dimension two, reciprocal projective ambiguity already restores the ERM logarithm at constant confidence. The same transition persists for every smaller failure probability through the independent classical confidence obstruction.
+
+\subsubsection*{Acknowledgments}
+Omitted for anonymous review.
+
+\bibliography{references}
+
+\end{document}
