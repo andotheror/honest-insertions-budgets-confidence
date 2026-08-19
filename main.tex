@@ -37,15 +37,7 @@
 ]
 
 \begin{abstract}
-A monotone adversary observes an i.i.d. labeled sample and appends correctly labeled examples. Recent work determined the worst-budget expected error but left the prescribed-budget and high-confidence laws open. We prove two sharp advances. First, for VC dimension $d\geq2$, $n$ clean examples, and exact known budget $m$, the worst-class minimax expected error is at least
-\[
-c\min\!\left\{1,\frac dn\left[1+\log\!\left(1+\frac{\min\{m,n\}}d\right)\right]\right\}.
-\]
-Thus exactly $m=n$ honest insertions already realize the full $\Theta(1\wedge(d/n)\log(e+n/d))$ worst-budget penalty. The previous all-learner construction used a much larger budget and gave no interpolation in $m$. The proof introduces reciprocal completion: after a rare disagreement is selected from the clean sample, the adversary draws the missing side from its conditional clean law. The two target orientations then induce exactly the same final multiset while every inserted label remains correct. Second, we determine the worst-budget PAC sample complexity. At $d=1$ it is $\Theta(\varepsilon^{-1}\log(1/\delta))$, with no insertion penalty at any confidence. At every $d\geq2$ it is
-\[
-\Theta\!\left(\frac{d\log(1/\varepsilon)+\log(1/\delta)}{\varepsilon}\right).
-\]
-The dimension-one upper bound follows from a new nested-disagreement argument that gives the exact tail $\Prb\{\err>\varepsilon\}\leq(1-\varepsilon)^n$. These results close the high-confidence question and locate a quantitative finite-budget obstruction.
+A monotone adversary observes an i.i.d. labeled sample and appends correctly labeled examples. Recent work determined the worst-budget expected error but left the prescribed-budget and high-confidence laws open. We prove two sharp advances. First, for VC dimension $d\geq2$, $n$ clean examples, and exact known budget $m$, the worst-class minimax expected error is at least \[ c\min\!\left\{1,\frac dn\left[1+\log\!\left(1+\frac{\min\{m,n\}}d\right)\right]\right\}. \] Thus exactly $m=n$ honest insertions already realize the full $\Theta(1\wedge(d/n)\log(e+n/d))$ worst-budget penalty. The previous all-learner construction used a much larger budget and gave no interpolation in $m$. The proof introduces reciprocal completion: after a rare disagreement is selected from the clean sample, the adversary draws the missing side from its conditional clean law. The two target orientations then induce exactly the same final multiset while every inserted label remains correct. Second, we determine the worst-budget PAC sample complexity. At $d=1$ it is $\Theta(\varepsilon^{-1}\log(1/\delta))$, with no insertion penalty at any confidence. At every $d\geq2$ it is \[ \Theta\!\left(\frac{d\log(1/\varepsilon)+\log(1/\delta)}{\varepsilon}\right). \] The dimension-one upper bound follows from a new nested-disagreement argument that gives the exact tail $\Prb\{\err>\varepsilon\}\leq(1-\varepsilon)^n$. These results close the high-confidence question and locate a quantitative finite-budget obstruction.
 \end{abstract}
 
 \section{Introduction}
@@ -111,58 +103,34 @@ Worst-budget PAC complexity, this work & $\Theta(\log(1/\delta)/\varepsilon)$ & 
 
 \section{Model and Main Results}
 
-Let $\cH\subseteq\{0,1\}^{\mathcal X}$ be nonempty. A target $h^\star\in\cH$ and a distribution $D$ generate a clean labeled sequence $S\sim D_{h^\star}^n$. An exact-budget monotone adversary sees $S$ and appends $m$ labeled examples $(x,h^\star(x))$. It may depend on the ordered clean sequence and use private randomness. The learner knows $\cH,n,m$, receives a uniform shuffle $T$ of the combined multiset, and outputs an arbitrary binary predictor $\widehat h$. Its conditional population error is
-\[
-\err_D(\widehat h,h^\star)=\Prb_{X\sim D}\{\widehat h(X)\neq h^\star(X)\}.
-\]
-Randomized adversaries can be replaced by deterministic ones in every lower bound below. A random seed fixes a deterministic map on the finite clean-sample space, and averaging fixes one seed for each learner.
+Let $\cH\subseteq\{0,1\}^{\mathcal X}$ be nonempty. A target $h^\star\in\cH$ and a distribution $D$ generate a clean labeled sequence $S\sim D_{h^\star}^n$. An exact-budget monotone adversary sees $S$ and appends $m$ labeled examples $(x,h^\star(x))$. It may depend on the ordered clean sequence and use private randomness. The learner knows $\cH,n,m$, receives a uniform shuffle $T$ of the combined multiset, and outputs an arbitrary binary predictor $\widehat h$. Its conditional population error is \[ \err_D(\widehat h,h^\star)=\Prb_{X\sim D}\{\widehat h(X)\neq h^\star(X)\}. \] Randomized adversaries can be replaced by deterministic ones in every lower bound below. A random seed fixes a deterministic map on the finite clean-sample space, and averaging fixes one seed for each learner.
 
 Let $R(n,m,d)$ be the supremum over finite binary classes of VC dimension exactly $d$ of their minimax expected error. The learner may be chosen for the class and budget. We use $a\wedge b=\min\{a,b\}$.
 
 \begin{theorem}[Prescribed-budget lower bound]
 \label{thm:budget}
-There is a universal $c>0$ such that, for all $n\geq1$, $m\geq0$, and $d\geq2$,
-\[
-R(n,m,d)\geq c\left[1\wedge\frac dn\left(1+\log\!\left(1+\frac{m\wedge n}{d}\right)\right)\right].
-\]
-The hard classes are finite, and the adversary is deterministic after the learner is fixed.
+There is a universal $c>0$ such that, for all $n\geq1$, $m\geq0$, and $d\geq2$, \[ R(n,m,d)\geq c\left[1\wedge\frac dn\left(1+\log\!\left(1+\frac{m\wedge n}{d}\right)\right)\right]. \] The hard classes are finite, and the adversary is deterministic after the learner is fixed.
 \end{theorem}
 
 The clean lower bound supplies the first term. The new logarithm is nontrivial when $m$ exceeds $d$. Combining Theorem~\ref{thm:budget} with the ERM upper bound yields an exact linear-budget law.
 
 \begin{corollary}[One-for-one insertions suffice]
 \label{cor:linear}
-For every $d\geq2$,
-\[
-R(n,n,d)\asymp 1\wedge\frac dn\log\!\left(e+\frac nd\right).
-\]
-The same conclusion holds for every $m\geq n$.
+For every $d\geq2$, \[ R(n,n,d)\asymp 1\wedge\frac dn\log\!\left(e+\frac nd\right). \] The same conclusion holds for every $m\geq n$.
 \end{corollary}
 
-For confidence, define $N(d,\varepsilon,\delta)$ as the smallest $n$ for which every finite class of VC dimension at most $d$ has, for every exact budget $m$, a learner satisfying
-\[
-\sup_{h^\star,D,A}\Prb\{\err_D(\widehat h,h^\star)>\varepsilon\}\leq\delta.
-\]
-The supremum includes adaptive monotone adversaries. Standard measurability conditions extend the upper bounds to infinite classes.
+For confidence, define $N(d,\varepsilon,\delta)$ as the smallest $n$ for which every finite class of VC dimension at most $d$ has, for every exact budget $m$, a learner satisfying \[ \sup_{h^\star,D,A}\Prb\{\err_D(\widehat h,h^\star)>\varepsilon\}\leq\delta. \] The supremum includes adaptive monotone adversaries. Standard measurability conditions extend the upper bounds to infinite classes.
 
 \begin{theorem}[High-confidence phase diagram]
 \label{thm:pac}
-There are universal constants $c,C>0$ such that, for $0<\varepsilon,\delta\leq1/8$,
-\[
-c\frac{\log(1/\delta)}{\varepsilon}
-\leq N(1,\varepsilon,\delta)
-\leq C\frac{\log(1/\delta)}{\varepsilon}.
-\]
-For every $d\geq2$,
-\[
+There are universal constants $c,C>0$ such that, for $0<\varepsilon,\delta\leq1/8$, \[ c\frac{\log(1/\delta)}{\varepsilon} \leq N(1,\varepsilon,\delta) \leq C\frac{\log(1/\delta)}{\varepsilon}. \] For every $d\geq2$, \[
 \begin{aligned}
 N(d,\varepsilon,\delta)
 &\geq c\frac{d\log(1/\varepsilon)+\log(1/\delta)}{\varepsilon},\\
 N(d,\varepsilon,\delta)
 &\leq C\frac{d\log(1/\varepsilon)+\log(1/\delta)}{\varepsilon}.
 \end{aligned}
-\]
-The $d\log(1/\varepsilon)$ lower term is witnessed with exact budget $m=n$.
+\] The $d\log(1/\varepsilon)$ lower term is witnessed with exact budget $m=n$.
 \end{theorem}
 
 Dimension zero has sample complexity zero. The discontinuity between dimensions one and two occurs at every fixed confidence and persists through the entire confidence range.
@@ -173,19 +141,11 @@ We isolate the symmetry used in Theorem~\ref{thm:budget}. A flag $f$ has two ori
 
 \begin{lemma}[Reciprocal completion]
 \label{lem:reciprocal}
-Suppose for every flag and count,
-\[
-\Prb(E_f^{\rm r}\mid t)=\Prb(E_f^{\rm c}\mid t)=\pi_{f,t}.
-\]
-Let $Q_{f,t}^{\rm r}$ and $Q_{f,t}^{\rm c}$ be the conditional clean-sample laws given these events. Assume the two targets agree on the union of the supports of both conditional laws. Then an honest adversary using $t$ insertions can give the two orientations identical final-multiset laws on the selection event.
+Suppose for every flag and count, \[ \Prb(E_f^{\rm r}\mid t)=\Prb(E_f^{\rm c}\mid t)=\pi_{f,t}. \] Let $Q_{f,t}^{\rm r}$ and $Q_{f,t}^{\rm c}$ be the conditional clean-sample laws given these events. Assume the two targets agree on the union of the supports of both conditional laws. Then an honest adversary using $t$ insertions can give the two orientations identical final-multiset laws on the selection event.
 \end{lemma}
 
 \begin{proof}
-Under the row orientation, retain $A\sim Q_{f,t}^{\rm r}$ and append an independent $B\sim Q_{f,t}^{\rm c}$. Under the column orientation, retain $B\sim Q_{f,t}^{\rm c}$ and append an independent $A\sim Q_{f,t}^{\rm r}$. For every $f,A,B$, both joint masses equal
-\[
-\pi_{f,t}Q_{f,t}^{\rm r}(A)Q_{f,t}^{\rm c}(B).
-\]
-The final object is the same unordered union $A\uplus B$. Every appended label is correct because the paired targets agree on the conditional supports.
+Under the row orientation, retain $A\sim Q_{f,t}^{\rm r}$ and append an independent $B\sim Q_{f,t}^{\rm c}$. Under the column orientation, retain $B\sim Q_{f,t}^{\rm c}$ and append an independent $A\sim Q_{f,t}^{\rm r}$. For every $f,A,B$, both joint masses equal \[ \pi_{f,t}Q_{f,t}^{\rm r}(A)Q_{f,t}^{\rm c}(B). \] The final object is the same unordered union $A\uplus B$. Every appended label is correct because the paired targets agree on the conditional supports.
 \end{proof}
 
 The equality is pointwise, not a total-variation approximation. One can equivalently draw $(A,B)$ first and then draw a fair orientation bit. The learner's observation is independent of that bit.
@@ -193,14 +153,12 @@ The equality is pointwise, not a total-variation approximation. One can equivale
 \section{A Budgeted Projective Adversary}
 \label{sec:projective}
 
-We instantiate Lemma~\ref{lem:reciprocal} using a finite projective plane. A plane of prime order $q$ has $K=q^2+q+1$ points and lines, with $k=q+1$ points per line and lines per point \citep{hirschfeld1998}. For every flag $(r,M)$ introduce a checker $c_{rM}$ and a selector $s_{rM}$. The class has row concepts $u_p$ and column concepts $v_L$ with
-\[
+We instantiate Lemma~\ref{lem:reciprocal} using a finite projective plane. A plane of prime order $q$ has $K=q^2+q+1$ points and lines, with $k=q+1$ points per line and lines per point \citep{hirschfeld1998}. For every flag $(r,M)$ introduce a checker $c_{rM}$ and a selector $s_{rM}$. The class has row concepts $u_p$ and column concepts $v_L$ with \[
 \begin{aligned}
 u_p(c_{rM})&=\mathbf1\{p\in M,\ p\neq r\},\\
 v_L(c_{rM})&=\mathbf1\{L=M\}.
 \end{aligned}
-\]
-On selectors, set $u_p(s_{rM})=\mathbf1\{p=r\}$ and $v_L(s_{rM})=\mathbf1\{L=M\}$. The selectors have zero clean probability but ensure the exact dimension.
+\] On selectors, set $u_p(s_{rM})=\mathbf1\{p=r\}$ and $v_L(s_{rM})=\mathbf1\{L=M\}$. The selectors have zero clean probability but ensure the exact dimension.
 
 \begin{lemma}[Projective block dimension \citealp{mehrotra2026}]
 \label{lem:vc2}
@@ -229,8 +187,7 @@ Each selected checker has test mass $\theta/(rk)$. Conditional on all latent var
 
 \begin{lemma}[Many missing checkers]
 \label{lem:missing}
-For one block, let $Z$ be the number of unseen support checkers. Then
-\[
+For one block, let $Z$ be the number of unseen support checkers. Then \[
 \begin{aligned}
 \Prb(Z>0)&\geq\frac{\mu}{1+\mu},\\
 \mu&=k\left(1-\frac{\theta}{rk}\right)^n
@@ -260,73 +217,33 @@ First suppose $m<n$. Choose $\theta=m/(8n)$, so $T\sim\operatorname{Bin}(n,\thet
 \frac{8s}{L}<k\leq\frac{20s}{L}.
 \label{eq:k-window}
 \end{equation}
-Lemma~\ref{lem:missing} and $n\theta=m/8$ now give
-\[
-\mu\geq k\exp\!\left(-\frac{s}{4k}\right)
-\geq\frac{8s}{L}(e+s)^{-1/32}.
-\]
-Increasing the fixed threshold for $s$ makes this at least four and also makes the overflow term at most $1/10$. Equations \eqref{eq:risk-from-j}--\eqref{eq:k-window} yield
-\[
-\E\err_D(\widehat h,h^\star)
-\geq c\frac{r}{n}\log(e+m/r).
-\]
+Lemma~\ref{lem:missing} and $n\theta=m/8$ now give \[ \mu\geq k\exp\!\left(-\frac{s}{4k}\right) \geq\frac{8s}{L}(e+s)^{-1/32}. \] Increasing the fixed threshold for $s$ makes this at least four and also makes the overflow term at most $1/10$. Equations \eqref{eq:risk-from-j}--\eqref{eq:k-window} yield \[ \E\err_D(\widehat h,h^\star) \geq c\frac{r}{n}\log(e+m/r). \]
 
-If $m\geq n$, choose $\theta=1$ and set $s=n/r$. Then $T=n\leq m$ deterministically. Use the same window \eqref{eq:k-window}. Since $2s/k\leq L/4$,
-\[
-\mu\geq\frac{8s}{L}(e+s)^{-1/4},
-\]
-which is at least four for large fixed $s$. The same substitution gives $c(r/n)\log(e+n/r)$. When $(m\wedge n)/r$ is bounded, the ordinary clean lower bound $c(1\wedge d/n)$ supplies the theorem. It also handles $d>n/4$. Finally, $r=\lfloor d/2\rfloor$ is comparable to $d$. Zero-probability free coordinates give exact dimension when $d$ is odd.
+If $m\geq n$, choose $\theta=1$ and set $s=n/r$. Then $T=n\leq m$ deterministically. Use the same window \eqref{eq:k-window}. Since $2s/k\leq L/4$, \[ \mu\geq\frac{8s}{L}(e+s)^{-1/4}, \] which is at least four for large fixed $s$. The same substitution gives $c(r/n)\log(e+n/r)$. When $(m\wedge n)/r$ is bounded, the ordinary clean lower bound $c(1\wedge d/n)$ supplies the theorem. It also handles $d>n/4$. Finally, $r=\lfloor d/2\rfloor$ is comparable to $d$. Zero-probability free coordinates give exact dimension when $d$ is odd.
 
 The construction above is randomized only to expose its posterior symmetry. For any fixed learner on the finite instance, its risk averaged over adversary seeds obeys the same lower bound. Some seed therefore defines a deterministic exact-budget adversary with at least that risk. This completes the proof.
 
 \section{The Confidence Law}
 
-We first consider $d\geq2$. An ERM on the augmented sample is consistent with the hidden clean sample. The realizable VC tail therefore gives
-\[
-\Prb\{\err_D(\widehat h,h^\star)>\varepsilon\}
-\leq C_1\left(\frac{C_2}{\varepsilon}\right)^d e^{-c_1n\varepsilon}.
-\]
-This proves the upper bound in Theorem~\ref{thm:pac}.
+We first consider $d\geq2$. An ERM on the augmented sample is consistent with the hidden clean sample. The realizable VC tail therefore gives \[ \Prb\{\err_D(\widehat h,h^\star)>\varepsilon\} \leq C_1\left(\frac{C_2}{\varepsilon}\right)^d e^{-c_1n\varepsilon}. \] This proves the upper bound in Theorem~\ref{thm:pac}.
 
-For the $d\log(1/\varepsilon)$ lower term, use $r=\lfloor d/2\rfloor$ projective blocks, exact budget $m=n$, and a prime-plane support size $k\asymp1/\varepsilon$. If
-\[
-n\leq c\frac d\varepsilon\log\frac1\varepsilon
-\]
-for a sufficiently small universal $c$, Lemma~\ref{lem:missing} gives
-\[
-\mu\geq k\exp\!\left(-\frac{2n}{rk}\right)
-\geq k\varepsilon^{1/4}.
-\]
-After universal endpoint adjustments, $\mu\geq16$. If $U$ is the number of unsuccessful blocks, then $\E U\leq r/(1+\mu)\leq r/16$. Markov's inequality shows that $J=r-U\geq r/2$ with probability at least $7/8$.
+For the $d\log(1/\varepsilon)$ lower term, use $r=\lfloor d/2\rfloor$ projective blocks, exact budget $m=n$, and a prime-plane support size $k\asymp1/\varepsilon$. If \[ n\leq c\frac d\varepsilon\log\frac1\varepsilon \] for a sufficiently small universal $c$, Lemma~\ref{lem:missing} gives \[ \mu\geq k\exp\!\left(-\frac{2n}{rk}\right) \geq k\varepsilon^{1/4}. \] After universal endpoint adjustments, $\mu\geq16$. If $U$ is the number of unsuccessful blocks, then $\E U\leq r/(1+\mu)\leq r/16$. Markov's inequality shows that $J=r-U\geq r/2$ with probability at least $7/8$.
 
-Conditional on the final sample, the selected flags, and all paired samples, the $J$ successful orientation bits remain mutually independent and fair by Lemma~\ref{lem:reciprocal}. For any fixed prediction vector, the number of selected checkers mislabeled by the learner is therefore $\operatorname{Bin}(J,1/2)$. With a universal positive probability it is at least $J/4$. The same statement holds for randomized learners after conditioning on their coins. On the intersection of these events,
-\[
-\err_D(\widehat h,h^\star)
-\geq\frac{J}{4rk}\geq\frac1{8k}\geq c'\varepsilon.
-\]
-Rescaling $\varepsilon$ by the universal $c'$ proves the constant-confidence lower term.
+Conditional on the final sample, the selected flags, and all paired samples, the $J$ successful orientation bits remain mutually independent and fair by Lemma~\ref{lem:reciprocal}. For any fixed prediction vector, the number of selected checkers mislabeled by the learner is therefore $\operatorname{Bin}(J,1/2)$. With a universal positive probability it is at least $J/4$. The same statement holds for randomized learners after conditioning on their coins. On the intersection of these events, \[ \err_D(\widehat h,h^\star) \geq\frac{J}{4rk}\geq\frac1{8k}\geq c'\varepsilon. \] Rescaling $\varepsilon$ by the universal $c'$ proves the constant-confidence lower term.
 
-For the $\log(1/\delta)$ term, take two concepts that disagree on a point of mass $2\varepsilon$ and agree on a common point carrying the remaining mass. Under a fair target prior, absence of the rare point makes the two labeled samples identical, so one target has failure probability at least
-\[
-\frac12(1-2\varepsilon)^n.
-\]
-Appending common points gives any desired exact budget. Adding zero-mass shattered points gives exact VC dimension $d$. Hence $n\gtrsim\varepsilon^{-1}\log(1/\delta)$ is necessary. The maximum of the constant-confidence and rare-point lower terms is at least half their sum, proving the lower bound in Theorem~\ref{thm:pac}.
+For the $\log(1/\delta)$ term, take two concepts that disagree on a point of mass $2\varepsilon$ and agree on a common point carrying the remaining mass. Under a fair target prior, absence of the rare point makes the two labeled samples identical, so one target has failure probability at least \[ \frac12(1-2\varepsilon)^n. \] Appending common points gives any desired exact budget. Adding zero-mass shattered points gives exact VC dimension $d$. Hence $n\gtrsim\varepsilon^{-1}\log(1/\delta)$ is necessary. The maximum of the constant-confidence and rare-point lower terms is at least half their sum, proving the lower bound in Theorem~\ref{thm:pac}.
 
 \section{Why Dimension One Is Different}
 \label{sec:vc1}
 
-The consensus rule of \citet{mehrotra2026} admits a stronger analysis than its leave-one-out expectation. Fix $f\in\cH$ and transform $\cH$ to $\cC=\{h\mathbin\triangle f:h\in\cH\}$, where $\triangle$ is pointwise XOR. Then $0\in\cC$. Given an augmented sample $T$, let $\cV(T)$ be its transformed version space and predict
-\[
+The consensus rule of \citet{mehrotra2026} admits a stronger analysis than its leave-one-out expectation. Fix $f\in\cH$ and transform $\cH$ to $\cC=\{h\mathbin\triangle f:h\in\cH\}$, where $\triangle$ is pointwise XOR. Then $0\in\cC$. Given an augmented sample $T$, let $\cV(T)$ be its transformed version space and predict \[
 \begin{aligned}
 \gamma_T(x)&=\mathbf1\{c(x)=1\text{ for every }c\in\cV(T)\},\\
 \widehat h_T&=f\mathbin\triangle\gamma_T.
 \end{aligned}
 \]
 
-Fix the transformed target $c^\star$. For $c\in\cC$, define its one-sided disagreement range
-\[
-A_c=\{x:c^\star(x)=1,\ c(x)=0\}.
-\]
+Fix the transformed target $c^\star$. For $c\in\cC$, define its one-sided disagreement range \[ A_c=\{x:c^\star(x)=1,\ c(x)=0\}. \]
 
 \begin{lemma}[Nested disagreements]
 \label{lem:nested}
@@ -339,11 +256,7 @@ If $A_c$ and $A_b$ were incomparable, take $x\in A_c\setminus A_b$ and $y\in A_b
 
 \begin{proposition}[Exact exponential tail]
 \label{prop:vc1tail}
-For every class of VC dimension at most one, every target and distribution, every budget, and every adaptive monotone adversary,
-\[
-\Prb\{\err_D(\widehat h_T,h^\star)>\varepsilon\}
-\leq(1-\varepsilon)^n.
-\]
+For every class of VC dimension at most one, every target and distribution, every budget, and every adaptive monotone adversary, \[ \Prb\{\err_D(\widehat h_T,h^\star)>\varepsilon\} \leq(1-\varepsilon)^n. \]
 \end{proposition}
 
 \begin{proof}
