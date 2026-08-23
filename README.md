@@ -36,5 +36,6 @@ monotone adversary, PAC learning, VC dimension, sample complexity, minimax rates
 
 ## Files
 
+- `main_2026-08-10.pdf`, the paper as first published, with its OpenTimestamps proof `main_2026-08-10.pdf.ots`.
+- `supplement_2026-08-10.pdf`, the supplement as first published, with its OpenTimestamps proof `supplement_2026-08-10.pdf.ots`.
 - source: `aistats2027.sty`, `main_2026-08-10.tex`, `references.bib`, `supplement_2026-08-10.tex`.
-- also: `main_2026-08-10.pdf`, `supplement_2026-08-10.pdf`.
