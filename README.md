@@ -1,5 +1,9 @@
 # Confidence and Budgets under Honest Data Insertions
 
+How much can an adversary hurt classification by adding only correctly labeled examples, given a limit on the number of additions?
+
+[Full text](https://andotheror.github.io/p/confidence-and-budgets-under-honest-data-insertions.pdf) | [Paper page](https://andotheror.github.io/p/confidence-and-budgets-under-honest-data-insertions.html) | [DOI](https://doi.org/10.5281/zenodo.21865850)
+
 ## Abstract
 
 A monotone adversary observes an i.i.d. labeled sample and appends correctly labeled examples. Recent work determined the worst-budget expected error but left the prescribed-budget and high-confidence laws open. We prove two sharp advances.
